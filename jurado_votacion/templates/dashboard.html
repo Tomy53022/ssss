@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel Jurado – Colegio Puyana</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --dark:#1a1a1a; --red:#c0392b; --gold:#b5892a; --cream:#f5f0e8; --white:#fff; }
+
+    body { font-family:'DM Sans',sans-serif; background:var(--cream); min-height:100vh; }
+
+    header {
+      background:var(--dark); color:var(--white);
+      padding:1rem 2rem;
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom:3px solid var(--gold);
+    }
+    header h2 { font-family:'Playfair Display',serif; font-size:1.3rem; }
+    header span { font-size:.85rem; color:#aaa; }
+    .nav-links a { color:var(--gold); text-decoration:none; font-size:.85rem; margin-left:1.2rem; }
+    .nav-links a:hover { text-decoration:underline; }
+
+    main { max-width:860px; margin:2rem auto; padding:0 1.2rem; }
+
+    .info-bar {
+      background:var(--white); border-left:4px solid var(--gold);
+      padding:.8rem 1.2rem; margin-bottom:2rem; border-radius:0 2px 2px 0;
+      font-size:.9rem; color:#555;
+    }
+    .info-bar strong { color:var(--dark); }
+
+    h3 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--dark); margin-bottom:1.2rem; }
+
+    .candidatos { display:grid; gap:1rem; }
+
+    .candidato-card {
+      background:var(--white); border-radius:4px;
+      padding:1.2rem 1.4rem;
+      display:flex; align-items:center; justify-content:space-between; gap:1rem;
+      box-shadow:0 2px 12px rgba(0,0,0,.07);
+      border:1px solid rgba(181,137,42,.15);
+      transition:transform .2s, box-shadow .2s;
+    }
+    .candidato-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.12); }
+
+    .candidato-info { flex:1; }
+    .candidato-info .nombre { font-weight:500; font-size:1.05rem; color:var(--dark); }
+    .candidato-info .grado  { font-size:.8rem; color:var(--gold); text-transform:uppercase; letter-spacing:.06em; margin:.15rem 0; }
+    .candidato-info .propuesta { font-size:.85rem; color:#777; font-weight:300; }
+
+    .votos-count {
+      text-align:center; min-width:60px;
+      font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--gold);
+      line-height:1;
+    }
+    .votos-count small { display:block; font-family:'DM Sans',sans-serif; font-size:.7rem; color:#aaa; font-weight:400; }
+
+    .btn-vote {
+      background:var(--dark); color:var(--white);
+      border:none; border-radius:2px; padding:.6rem 1.2rem;
+      font-family:'DM Sans',sans-serif; font-size:.82rem; font-weight:500;
+      letter-spacing:.06em; text-transform:uppercase; cursor:pointer;
+      white-space:nowrap; transition:background .2s;
+    }
+    .btn-vote:hover { background:var(--red); }
+
+    .flash { padding:.7rem 1rem; border-radius:2px; margin-bottom:1rem; font-size:.88rem; }
+    .flash.success { background:#edfaf1; border-left:3px solid #27ae60; color:#27ae60; }
+    .flash.warning  { background:#fff8e1; border-left:3px solid var(--gold); color:#7a5c00; }
+    .flash.danger   { background:#fdf0ef; border-left:3px solid var(--red); color:var(--red); }
+
+    .total-bar {
+      margin-top:1.6rem; background:var(--white); border-radius:4px;
+      padding:1rem 1.4rem; display:flex; align-items:center; justify-content:space-between;
+      border:1px solid rgba(181,137,42,.2);
+    }
+    .total-bar span { font-size:.9rem; color:#666; }
+    .total-bar strong { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--dark); }
+
+    .btn-results {
+      display:inline-block; margin-top:1.4rem;
+      background:var(--gold); color:var(--white);
+      text-decoration:none; border-radius:2px;
+      padding:.7rem 1.6rem; font-size:.85rem; font-weight:500;
+      letter-spacing:.07em; text-transform:uppercase;
+      transition:background .2s;
+    }
+    .btn-results:hover { background:#9a7320; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Jurado de Votación — Colegio Elías Puyana</h2>
+    <div class="nav-links">
+      <span>{{ session.nombre }}</span>
+      {% if session.mesa %}<span style="color:#aaa"> · Mesa {{ session.mesa }}</span>{% endif %}
+      <a href="/resultados">📊 Resultados</a>
+      <a href="/logout">Salir</a>
+    </div>
+  </header>
+
+  <main>
+    {% if session.mesa %}
+    <div class="info-bar">
+      Registrando votos para <strong>Mesa {{ session.mesa }}</strong>. Haga clic en <em>Registrar Voto</em> cada vez que un estudiante vote.
+    </div>
+    {% else %}
+    <div class="info-bar" style="border-color:var(--red)">
+      Sesión de <strong>Administrador</strong>. Puede consultar resultados pero no registrar votos.
+    </div>
+    {% endif %}
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <h3>Candidatos</h3>
+
+    <div class="candidatos">
+      {% for c in candidatos %}
+      <div class="candidato-card">
+        <div class="candidato-info">
+          <div class="nombre">{{ c.nombre }}</div>
+          <div class="grado">Grado {{ c.grado }}</div>
+          <div class="propuesta">{{ c.propuesta }}</div>
+        </div>
+        <div class="votos-count">
+          {{ votos_mesa.get(c.id, 0) }}
+          <small>votos<br>mesa</small>
+        </div>
+        {% if session.mesa %}
+        <form method="POST" action="/registrar_voto/{{ c.id }}">
+          <button class="btn-vote" type="submit">Registrar<br>Voto</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="total-bar">
+      <span>Total votos registrados en esta mesa:</span>
+      <strong>{{ total_votos }}</strong>
+    </div>
+
+    <a href="/resultados" class="btn-results">Ver Resultados Generales →</a>
+  </main>
+</body>
+</html>

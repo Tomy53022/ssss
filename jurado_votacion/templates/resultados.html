@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resultados – Colegio Puyana</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --dark:#1a1a1a; --red:#c0392b; --gold:#b5892a; --cream:#f5f0e8; --white:#fff; }
+    body { font-family:'DM Sans',sans-serif; background:var(--cream); min-height:100vh; }
+
+    header {
+      background:var(--dark); color:var(--white);
+      padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between;
+      border-bottom:3px solid var(--gold);
+    }
+    header h2 { font-family:'Playfair Display',serif; font-size:1.3rem; }
+    .nav-links a { color:var(--gold); text-decoration:none; font-size:.85rem; margin-left:1.2rem; }
+
+    main { max-width:780px; margin:2rem auto; padding:0 1.2rem; }
+
+    h3 { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--dark); margin-bottom:1.4rem; }
+
+    .result-card {
+      background:var(--white); border-radius:4px;
+      padding:1.3rem 1.5rem; margin-bottom:1rem;
+      box-shadow:0 2px 12px rgba(0,0,0,.07);
+      border:1px solid rgba(181,137,42,.15);
+    }
+
+    .result-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:.7rem; }
+    .result-nombre { font-weight:500; font-size:1rem; color:var(--dark); }
+    .result-total  { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--gold); }
+
+    .bar-bg { background:#eee; border-radius:999px; height:8px; overflow:hidden; }
+    .bar-fill {
+      height:100%; border-radius:999px;
+      background:linear-gradient(90deg, var(--gold), var(--red));
+      transition:width .8s ease;
+    }
+    .pct { font-size:.78rem; color:#888; margin-top:.3rem; }
+
+    .grand-total {
+      background:var(--dark); color:var(--white);
+      border-radius:4px; padding:1rem 1.5rem;
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:1.4rem;
+    }
+    .grand-total span { font-size:.9rem; color:#aaa; }
+    .grand-total strong { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--gold); }
+
+    .btn-back {
+      display:inline-block; margin-top:1.4rem;
+      color:var(--gold); text-decoration:none; font-size:.9rem;
+    }
+    .btn-back:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Resultados — Colegio Elías Puyana</h2>
+    <div class="nav-links">
+      <a href="/dashboard">← Panel</a>
+      <a href="/logout">Salir</a>
+    </div>
+  </header>
+
+  <main>
+    <h3>Resultados Generales</h3>
+
+    {% for c in candidatos %}
+    {% set total_c = totales.get(c.id, 0) %}
+    {% set pct = ((total_c / gran_total * 100) | round(1)) if gran_total > 0 else 0 %}
+    <div class="result-card">
+      <div class="result-header">
+        <div>
+          <div class="result-nombre">{{ c.nombre }}</div>
+          <div style="font-size:.8rem;color:var(--gold);text-transform:uppercase;letter-spacing:.06em">Grado {{ c.grado }}</div>
+        </div>
+        <div class="result-total">{{ total_c }} votos</div>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:{{ pct }}%"></div>
+      </div>
+      <div class="pct">{{ pct }}% del total</div>
+    </div>
+    {% endfor %}
+
+    <div class="grand-total">
+      <span>Total de votos registrados</span>
+      <strong>{{ gran_total }}</strong>
+    </div>
+
+    <a href="/dashboard" class="btn-back">← Volver al panel</a>
+  </main>
+</body>
+</html>
